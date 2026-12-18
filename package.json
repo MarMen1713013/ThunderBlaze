@@ -1,0 +1,23 @@
+{
+  "name": "thunderblaze",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "package": "npm run build && python3 scripts/package.py",
+    "pretest": "npm run build"
+  },
+  "dependencies": {
+    "@aws-crypto/sha256-js": "4.0.0",
+    "@smithy/protocol-http": "3.3.0",
+    "@smithy/signature-v4": "3.1.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.21.5",
+    "typescript": "5.9.3"
+  }
+}

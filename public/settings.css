@@ -1,0 +1,6 @@
+:root { color-scheme: light dark; font: message-box; }
+form { max-width: 32rem; margin: 1rem; }
+fieldset { border: 0; padding: 0; }
+legend { font-size: 1.15rem; font-weight: bold; }
+label { display: grid; gap: .3rem; margin: .8rem 0; }
+input, select, button { font: inherit; padding: .35rem; }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account thunderblaze</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="settings.js"></script>
+</head>
+<body>
+  <form>
+    <fieldset disabled>
+      <legend>Account Backblaze B2</legend>
+      <label>Endpoint S3 del bucket
+        <input name="endpoint" type="url" required placeholder="https://s3.eu-central-003.backblazeb2.com">
+      </label>
+      <label>Nome del bucket privato <input name="bucket" required></label>
+      <label>Application Key ID <input name="keyId" required></label>
+      <label>Application Key per questa sessione
+        <input name="secret" type="password" autocomplete="off" required>
+      </label>
+      <label>Validità del link
+        <select name="expires">
+          <option value="3600">1 ora</option><option value="86400">24 ore</option>
+          <option value="259200">3 giorni</option><option value="604800" selected>7 giorni</option>
+        </select>
+      </label>
+      <button>Salva e attiva</button>
+    </fieldset>
+    <p role="status" aria-live="polite"></p>
+  </form>
+</body>
+</html>
