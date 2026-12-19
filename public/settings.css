@@ -1,6 +1,7 @@
 :root { color-scheme: light dark; font: message-box; }
 form { max-width: 32rem; margin: 1rem; }
-fieldset { border: 0; padding: 0; }
-legend { font-size: 1.15rem; font-weight: bold; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { display: flex; align-items: center; gap: .5rem; font-size: 1.15rem; font-weight: bold; }
+legend img { flex: none; }
 label { display: grid; gap: .3rem; margin: .8rem 0; }
-input, select, button { font: inherit; padding: .35rem; }
+input, select, button { min-width: 0; font: inherit; padding: .35rem; }
