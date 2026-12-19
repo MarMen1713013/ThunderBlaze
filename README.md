@@ -1,5 +1,8 @@
 # thunderblaze
 
+**dev** [![Build dev](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml/badge.svg?branch=dev&event=push)](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml?query=branch%3Adev+event%3Apush)
+· **master** [![Build master](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml/badge.svg?branch=master&event=push)](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml?query=branch%3Amaster+event%3Apush)
+
 Estensione FileLink per condividere allegati da Thunderbird Desktop attraverso un bucket privato Backblaze B2. La versione 0.1.0 gestisce un upload semplice fino a 64 MiB per allegato. La regione viene letta dall’endpoint del bucket. Chi riceve il messaggio apre il link nel browser.
 
 ## Installazione e prima prova
@@ -24,6 +27,10 @@ npm run package
 ```
 
 Il pacchetto locale è `dist/thunderblaze.xpi`. Per lo sviluppo si può anche caricare temporaneamente `dist/addon/manifest.json` dagli strumenti di debug dei componenti aggiuntivi. Il destinatario e il mittente non devono installare strumenti di sviluppo.
+
+Ogni push su `dev` o `master` esegue il controllo TypeScript, i test e la build. L’artefatto **thunderblaze** della singola esecuzione contiene l’estensione e il checksum SHA-256.
+
+Per pubblicare una versione, aggiornare la versione del pacchetto e del manifest, portare il commit su `master` e inviare il relativo tag (per esempio `v0.1.0`). Il workflow accetta anche tag inviati dopo il push del ramo. Verifica che il commit sia nella storia di `master`, ricompila dal tag e allega `thunderblaze.xpi` e `thunderblaze.xpi.sha256` alla [GitHub Release](https://github.com/MarMen1713013/ThunderBlaze/releases).
 
 La pagina di configurazione usa HTML e TypeScript. Il processo di background riceve gli eventi FileLink e conserva la chiave segreta in memoria durante la sessione. Manifest V2 consente una pagina di background persistente. Il manifest dichiara Thunderbird Desktop 115 come minimo di progetto, da confermare nel collaudo. Il client effettua PUT tramite fetch e firma PUT e GET con la libreria SigV4 di Smithy. Il primo rilascio usa indirizzi path-style e carica in memoria un allegato per trasferimento. Multipart, retry automatici e report diagnostici esportabili sono sviluppi successivi.
 

@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check-master:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-latest
+    outputs:
+      on-master: ${{ steps.check.outputs.on_master }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verifica che il commit del tag sia su master
+        id: check
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/master &&
+             git merge-base --is-ancestor HEAD refs/remotes/origin/master; then
+            echo 'on_master=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'on_master=false' >> "$GITHUB_OUTPUT"
+            echo 'Il commit del tag non è su master. Release saltata.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    needs: check-master
+    if: needs.check-master.outputs.on-master == 'true'
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: thunderblaze
+          path: dist
+      - name: Verifica il pacchetto
+        working-directory: dist
+        run: sha256sum --check thunderblaze.xpi.sha256
+      - name: Pubblica la GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create --verify-tag --generate-notes -- "$RELEASE_TAG" \
+            dist/thunderblaze.xpi dist/thunderblaze.xpi.sha256
