@@ -1,4 +1,4 @@
-# thunderblaze
+# <img src="public/icons/thunderblaze.svg" width="48" height="48" alt="" align="absmiddle"> thunderblaze
 
 **dev** [![Build dev](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml/badge.svg?branch=dev&event=push)](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml?query=branch%3Adev+event%3Apush)
 · **master** [![Build master](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml/badge.svg?branch=master&event=push)](https://github.com/MarMen1713013/ThunderBlaze/actions/workflows/build.yml?query=branch%3Amaster+event%3Apush)
