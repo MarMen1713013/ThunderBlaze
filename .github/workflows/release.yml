@@ -3,16 +3,27 @@ name: Release
 on:
   push:
     tags: ['**']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag esistente da pubblicare (es. v0.1.0)
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   check-master:
     if: ${{ !github.event.deleted }}
     runs-on: ubuntu-latest
     outputs:
-      on-master: ${{ steps.check.outputs.on_master }}
+      commit: ${{ steps.check.outputs.commit }}
+      tag: ${{ steps.check.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -20,22 +31,27 @@ jobs:
           persist-credentials: false
       - name: Verifica che il commit del tag sia su master
         id: check
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if git show-ref --verify --quiet refs/remotes/origin/master &&
-             git merge-base --is-ancestor HEAD refs/remotes/origin/master; then
-            echo 'on_master=true' >> "$GITHUB_OUTPUT"
+          git check-ref-format "refs/tags/$RELEASE_TAG"
+          commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          if git merge-base --is-ancestor "$commit" refs/remotes/origin/master; then
+            echo "commit=$commit" >> "$GITHUB_OUTPUT"
+            echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           else
-            echo 'on_master=false' >> "$GITHUB_OUTPUT"
             echo 'Il commit del tag non è su master. Release saltata.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
   build:
     needs: check-master
-    if: needs.check-master.outputs.on-master == 'true'
+    if: needs.check-master.outputs.commit != ''
     uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.check-master.outputs.commit }}
 
   publish:
-    needs: build
+    needs: [check-master, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -51,7 +67,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ needs.check-master.outputs.tag }}
         run: |
           gh release create --verify-tag --generate-notes -- "$RELEASE_TAG" \
             dist/thunderblaze.xpi dist/thunderblaze.xpi.sha256
