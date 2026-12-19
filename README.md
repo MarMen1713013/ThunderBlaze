@@ -32,6 +32,8 @@ Ogni push su `dev` o `master` esegue il controllo TypeScript, i test e la build.
 
 Per pubblicare una versione, aggiornare la versione del pacchetto e del manifest, portare il commit su `master` e inviare il relativo tag (per esempio `v0.1.0`). Il workflow accetta anche tag inviati dopo il push del ramo. Verifica che il commit sia nella storia di `master`, ricompila dal tag e allega `thunderblaze.xpi` e `thunderblaze.xpi.sha256` alla [GitHub Release](https://github.com/MarMen1713013/ThunderBlaze/releases).
 
+Per avviare una build manuale, aprire **Actions → Build → Run workflow** e scegliere il ramo. Se un tag è già su GitHub e la release manca, aprire **Actions → Release → Run workflow**, scegliere `master` e inserire il tag esistente. La build userà il commit del tag. Per avere i comandi manuali, i workflow aggiornati devono essere presenti sul ramo predefinito di GitHub.
+
 La pagina di configurazione usa HTML e TypeScript. Il processo di background riceve gli eventi FileLink e conserva la chiave segreta in memoria durante la sessione. Manifest V2 consente una pagina di background persistente. Il manifest dichiara Thunderbird Desktop 115 come minimo di progetto, da confermare nel collaudo. Il client effettua PUT tramite fetch e firma PUT e GET con la libreria SigV4 di Smithy. Il primo rilascio usa indirizzi path-style e carica in memoria un allegato per trasferimento. Multipart, retry automatici e report diagnostici esportabili sono sviluppi successivi.
 
 ## Stato della verifica
