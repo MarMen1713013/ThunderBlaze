@@ -1,12 +1,14 @@
 # <img src="public/icons/thunderblaze.svg" width="48" height="48" alt="" align="absmiddle"> ThunderBlaze
 
+[![Scarica ThunderBlaze (.xpi)](assets/download.svg)](https://github.com/MarMen1713013/ThunderBlaze/releases/latest/download/thunderblaze.xpi)
+
 ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backblaze B2 e inserisce un link temporaneo nel messaggio. Chi lo riceve può scaricare il file dal browser, senza installare nulla né creare un account.
 
 Scadenza per singolo allegato, ZIP con password e indicatore di avanzamento sono disponibili dalla versione **0.3.0**. Per informazioni sul trattamento dei dati leggi l’[informativa sulla privacy](store/privacy-it.txt).
 
 ## Installa l’estensione
 
-1. Scarica **`thunderblaze.xpi`** dalla sezione **Assets** della [versione più recente](https://github.com/MarMen1713013/ThunderBlaze/releases). Se la pagina è vuota, il pacchetto non è ancora disponibile.
+1. Usa il pulsante qui sopra per scaricare **`thunderblaze.xpi`**.
 2. In Thunderbird Desktop (versione 115 o successiva) apri **☰ → Componenti aggiuntivi e temi**.
 3. Dal menu con l’ingranaggio scegli **Installa componente aggiuntivo da file…**, seleziona il file scaricato e conferma.
 
