@@ -13,9 +13,12 @@ with ZipFile(xpi) as addon:
     assert manifest["compose_action"]["default_popup"] in addon.namelist()
     assert manifest["cloud_file"]["management_url"] in addon.namelist()
     assert set(manifest["icons"].values()) <= set(addon.namelist())
+    for notice in ("LICENSE", "NOTICE"):
+        assert addon.read(notice) == Path(notice).read_bytes()
+    assert addon.read("THIRD-PARTY.txt")
 
 files = [Path(name) for name in (
-    "package.json", "package-lock.json", "LICENSE", "tsconfig.json",
+    "package.json", "package-lock.json", "LICENSE", "NOTICE", "tsconfig.json",
     "scripts/build.mjs", "scripts/package.py", "scripts/store.py", "store/BUILD.md"
 )]
 for folder, suffixes in {
