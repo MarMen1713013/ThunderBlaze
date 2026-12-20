@@ -1,3 +1,4 @@
+import { chooseOptions, handleOptions } from "./options";
 import { upload } from "./b2";
 import { type Settings, validate, uploadLimit, UserError } from "./config";
 
@@ -50,6 +51,7 @@ cloud.onAccountDeleted.addListener(async id => {
 
 messenger.runtime.onMessage.addListener(async (message, sender) => {
   try {
+    if (message.action === "options" || message.action === "upload" || message.action === "cancel") return handleOptions(message, sender.url);
     const page = new URL(sender.url || "about:blank");
     const id = page.searchParams.get("accountId");
     page.search = "";
@@ -82,9 +84,11 @@ cloud.onFileUpload.addListener(async (account, file) => {
   const controller = new AbortController();
   active.set(key, controller);
   try {
+    const options = await chooseOptions(file.name, session.settings.expires, controller.signal);
+    if (!options) return {aborted: true};
     await acquireSlot(controller.signal);
     try {
-      const result = await upload(session.settings, session.secret, file.data, file.name, controller.signal);
+      const result = await upload({...session.settings, expires: options.expires}, session.secret, file.data, file.name, controller.signal);
       return controller.signal.aborted ? {aborted: true} : result;
     } finally {
       releaseSlot();

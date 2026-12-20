@@ -1,0 +1,12 @@
+:root { color-scheme: light dark; font: message-box; }
+body { margin: 18px 22px; }
+header, footer { display: flex; align-items: center; gap: .6rem; }
+header { font-size: 1.2rem; font-weight: 600; }
+#filename { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: .6rem 0 1.2rem; }
+label { display: grid; gap: .35rem; margin-block: .85rem; }
+select, input, button { font: inherit; padding: .45rem .65rem; border-radius: 5px; }
+button { cursor: pointer; border: 1px solid GrayText; }
+button[type=submit] { background: #0047de; border-color: #0047de; color: white; }
+button:disabled { opacity: .6; cursor: default; }
+footer { justify-content: flex-end; margin-top: 1.2rem; }
+[role=alert] { color: light-dark(#aa1a16, #ff938b); }

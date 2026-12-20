@@ -2,6 +2,11 @@ interface TbAccount { id: string; configured: boolean }
 interface TbFile { id: number; name: string; data: File }
 interface TbEvent<F> { addListener(listener: F): void }
 declare const messenger: {
+  windows: {
+    create(options: {type: "popup"; url: string; width: number; height: number}): Promise<{id: number}>;
+    remove(id: number): Promise<void>;
+    onRemoved: TbEvent<(id: number) => void>;
+  };
   cloudFile: {
     getAllAccounts(): Promise<TbAccount[]>;
     getAccount(id: string): Promise<TbAccount | undefined>;
@@ -19,7 +24,8 @@ declare const messenger: {
   }};
   runtime: {
     getURL(path: string): string;
-    onMessage: TbEvent<(message: SettingsMessage, sender: {url?: string}) => Promise<object>>;
+    onMessage: TbEvent<(message: SettingsMessage | OptionMessage, sender: {url?: string}) => Promise<object>>;
+    sendMessage(message: OptionMessage): Promise<{name?: string; expires?: number; error?: string}>;
     sendMessage(message: SettingsMessage): Promise<{settings?: import("./config").Settings; ready?: boolean; error?: string}>;
   };
 };
@@ -28,3 +34,4 @@ interface SettingsMessage {
   settings?: import("./config").Settings;
   secret?: string;
 }
+type OptionMessage = {action: "options"} | {action: "cancel"} | {action: "upload"; expires: number};

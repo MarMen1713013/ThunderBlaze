@@ -81,3 +81,40 @@ test("annulla una PUT in corso dal corrispondente evento FileLink", async () => 
   app.events.onFileUploadAbort(account, file.id);
   assert.equal((await result).aborted, true);
 });
+
+test("scadenze indipendenti in due finestre senza modificare il valore dell’account", async () => {
+  const app = provider({autoConfirm: false, fetch: async () => new Response()});
+  await app.save();
+  const first = app.events.onFileUpload(account, file);
+  const second = app.events.onFileUpload(account, {...file, id: 43});
+  const [a, b] = [...app.windows.values()].map(url => ({url}));
+  assert.notEqual(a.url, b.url);
+  assert.ok(!a.url.includes(file.name));
+  assert.equal((await app.events.message({action: "options"}, b)).expires, settings.expires);
+  assert.ok((await app.events.message({action: "upload", expires: 10}, a)).error);
+  assert.ok((await app.send({action: "upload", expires: 3600})).error);
+  await app.events.message({action: "upload", expires: 86400}, b);
+  await app.events.message({action: "upload", expires: 259200}, a);
+  assert.equal(new URL((await first).url).searchParams.get("X-Amz-Expires"), "259200");
+  assert.equal(new URL((await second).url).searchParams.get("X-Amz-Expires"), "86400");
+  assert.equal((await app.send({action: "read"})).settings.expires, settings.expires);
+  assert.equal(app.windows.size, 0);
+});
+
+test("chiusura, annullamento e rimozione dell’account prima del caricamento non contattano B2", async () => {
+  let calls = 0;
+  const app = provider({autoConfirm: false, fetch: async () => { calls++; return new Response(); }});
+  await app.save();
+  for (const action of ["cancel", "closed", "abort", "delete"]) {
+    const upload = app.events.onFileUpload(account, file);
+    await Promise.resolve();
+    const [id, url] = [...app.windows.entries()][0];
+    if (action === "closed") app.events.closed(id);
+    if (action === "cancel") await app.events.message({action: "cancel"}, {url});
+    if (action === "abort") app.events.onFileUploadAbort(account, file.id);
+    if (action === "delete") await app.events.onAccountDeleted(account.id);
+    assert.equal((await upload).aborted, true);
+    assert.ok((await app.events.message({action: "upload", expires: 3600}, {url})).error);
+  }
+  assert.equal(calls, 0);
+});

@@ -30,7 +30,8 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 
 1. Scrivi un messaggio e allega il file come al solito.
 2. Fai clic destro sull’allegato e scegli **Converti in… → thunderblaze**.
-3. Attendi che il link compaia nel messaggio, poi invia.
+3. Nella finestra **Opzioni del link** scegli la durata e premi **Carica**. La scelta vale solo per questo allegato. Per il prossimo ritroverai la durata del tuo account.
+4. Attendi che il link compaia nel messaggio, poi invia.
 
 Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevuto. Trovi altre modalità di invio nella [guida di Thunderbird a Filelink](https://support.mozilla.org/it/kb/filelink-allegati-grosse-dimensioni).
 

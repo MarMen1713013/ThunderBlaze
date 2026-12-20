@@ -12,8 +12,8 @@ const complete = () => new Response('<CompleteMultipartUploadResult><ETag>"final
 // Small stand-ins for slices in failure tests. The success test uses a real file.
 const large = {...file, data: {size: threshold + 3, type: "text/plain", slice: () => file.data}};
 
-async function setup(fetch, timer) {
-  const app = provider({fetch, timer, uuid});
+async function setup(fetch, timer, id = uuid) {
+  const app = provider({fetch, timer, uuid: id});
   await app.save();
   return {events: app.events, send: (f = large) => app.events.onFileUpload(account, f)};
 }
@@ -185,7 +185,7 @@ test("due trasferimenti alla volta, un allegato annullato in coda non viene lett
     if (++started === 2) ready.resolve();
     await release.promise;
     return new Response();
-  });
+  }, undefined, crypto.randomUUID.bind(crypto));
   const transfers = [1, 2, 3, 4].map(id => send({...file, id, data: {
     size: 5, arrayBuffer() { reads.push(id); return file.data.arrayBuffer(); }
   }}));
