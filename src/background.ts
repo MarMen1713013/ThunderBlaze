@@ -5,6 +5,36 @@ const accounts = new Map<string, {settings: Settings; secret: string}>();
 const active = new Map<string, AbortController>();
 const cloud = messenger.cloudFile;
 
+// Bound memory across accounts, before reading any file or starting a multipart upload.
+const waiting = new Set<() => void>();
+let available = 2;
+async function acquireSlot(signal: AbortSignal) {
+  signal.throwIfAborted();
+  if (available > 0) {
+    available--;
+    return;
+  }
+  await new Promise<void>((resolve, reject) => {
+    function cancel() {
+      waiting.delete(start);
+      reject(signal.reason);
+    }
+    function start() {
+      waiting.delete(start);
+      signal.removeEventListener("abort", cancel);
+      resolve();
+    }
+    waiting.add(start);
+    signal.addEventListener("abort", cancel, {once: true});
+  });
+}
+
+function releaseSlot() {
+  const next = waiting.values().next().value;
+  if (next) next();
+  else available++;
+}
+
 function lockAccount(id: string) {
   return cloud.updateAccount(id, {configured: false, uploadSizeLimit: uploadLimit});
 }
@@ -52,8 +82,13 @@ cloud.onFileUpload.addListener(async (account, file) => {
   const controller = new AbortController();
   active.set(key, controller);
   try {
-    const result = await upload(session.settings, session.secret, file.data, file.name, controller.signal);
-    return controller.signal.aborted ? {aborted: true} : result;
+    await acquireSlot(controller.signal);
+    try {
+      const result = await upload(session.settings, session.secret, file.data, file.name, controller.signal);
+      return controller.signal.aborted ? {aborted: true} : result;
+    } finally {
+      releaseSlot();
+    }
   } catch (error) {
     if (controller.signal.aborted) return {aborted: true};
     return {error: error instanceof UserError ? error.message : "Impossibile preparare o firmare il caricamento."};
