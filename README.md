@@ -35,6 +35,14 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 
 Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevuto. Trovi altre modalità di invio nella [guida di Thunderbird a Filelink](https://support.mozilla.org/it/kb/filelink-allegati-grosse-dimensioni).
 
+## Segui il caricamento
+
+Il pulsante **ThunderBlaze** nella barra della finestra di composizione mostra la percentuale complessiva degli invii in corso nel messaggio. Fai clic per vedere i byte inviati, la velocità media e il tempo residuo stimato per ciascun allegato. Durante la creazione di uno ZIP la dimensione finale può cambiare. Il simbolo ≈ indica una stima.
+
+Se per 30 secondi non arrivano aggiornamenti, compare **In attesa di dati**. La percentuale si ferma al 99% finché Backblaze conferma il caricamento e il link è pronto. Per annullare, fai clic destro sull’allegato e scegli il comando di annullamento.
+
+ThunderBlaze usa i permessi di rete per contattare Backblaze e bloccare i reindirizzamenti dei caricamenti in corso. Il controllo riguarda le richieste di invio all’indirizzo dell’allegato.
+
 ## Proteggi un allegato con una password
 
 Lascia vuoti i campi della password per caricare il file originale. Se inserisci e confermi una password, ThunderBlaze crea sul tuo dispositivo uno ZIP cifrato con AES-256 e carica solo l’archivio. Anche per i file grandi, le parti vengono cifrate prima dell’invio.
@@ -45,7 +53,7 @@ Chiunque abbia il link può scaricare lo ZIP e vedere il nome del file. Per apri
 
 ThunderBlaze divide automaticamente il file in parti da 16 MiB. Se la connessione si interrompe, riprova a inviare la parte interessata fino a due volte. Il destinatario riceve un unico link per il file completo.
 
-L’indicatore accanto all’allegato segnala che il caricamento è in corso. Per interromperlo, fai clic destro sull’allegato e scegli il comando di annullamento. ThunderBlaze prova a rimuovere le parti già inviate. Se manca la connessione, controlla anche i caricamenti incompleti su Backblaze.
+Quando annulli, ThunderBlaze prova a rimuovere le parti già inviate. Se manca la connessione, controlla anche i caricamenti incompleti su Backblaze.
 
 Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti per file (156,25 GiB). Prima di affidarti a un link per un invio importante, prova a scaricare il file e verifica che sia integro.
 

@@ -10,3 +10,10 @@ button[type=submit] { background: #0047de; border-color: #0047de; color: white; 
 button:disabled { opacity: .6; cursor: default; }
 footer { justify-content: flex-end; margin-top: 1.2rem; }
 [role=alert] { color: light-dark(#aa1a16, #ff938b); }
+body.progress { width: 330px; }
+.progress main { max-height: 440px; overflow-y: auto; margin-block: 1rem; }
+.progress strong { display: flex; justify-content: space-between; gap: .75rem; }
+.progress bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.progress section + section { border-top: 1px solid GrayText; margin-top: 1em; padding-top: 1em; }
+.progress progress { display: block; width: 100%; margin: .55rem 0; height: .6rem; accent-color: #2867e9; }
+.progress small { display: block; margin-top: .35rem; opacity: .85; }
