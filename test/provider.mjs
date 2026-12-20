@@ -10,8 +10,10 @@ const name = "caffè & !.txt";
 const file = {id: 42, name, data: new File(["hello"], name, {type: "text/plain"})};
 const account = {id: "account1"};
 
-function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), timer = setTimeout} = {}) {
+function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), timer = setTimeout, autoConfirm = true} = {}) {
   const events = {};
+  const windows = new Map();
+  let nextWindow = 1;
   const register = name => ({addListener: listener => { events[name] = listener; }});
   const cloudFile = {
     getAccount: async id => ({id}),
@@ -29,6 +31,19 @@ function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), t
     URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
     crypto: {randomUUID: uuid, subtle: crypto.subtle}, fetch,
     messenger: {
+      windows: {
+        onRemoved: register("closed"),
+        async create({url}) {
+          const id = nextWindow++;
+          windows.set(id, url);
+          if (autoConfirm) queueMicrotask(async () => {
+            const {expires} = await events.message({action: "options"}, {url});
+            await events.message({action: "upload", expires}, {url});
+          });
+          return {id};
+        },
+        async remove(id) { windows.delete(id); }
+      },
       cloudFile, runtime: {getURL: path => origin + path, onMessage: register("message")},
       storage: {local: {
         get: async key => ({[key]: storage[key]}),
@@ -38,7 +53,7 @@ function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), t
     }
   });
   const send = (message, id = account.id) => events.message(message, {url: origin + "settings.html?accountId=" + id});
-  return {events, send, storage, save: (values = settings) => send({action: "save", settings: values, secret})};
+  return {events, send, storage, windows, save: (values = settings) => send({action: "save", settings: values, secret})};
 }
 
 export { account, file, provider, secret, settings };
