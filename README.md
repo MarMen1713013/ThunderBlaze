@@ -1,10 +1,14 @@
 # <img src="public/icons/thunderblaze.svg" width="48" height="48" alt="" align="absmiddle"> ThunderBlaze
 
+[![Scarica ThunderBlaze (.xpi)](assets/download.svg)](https://github.com/MarMen1713013/ThunderBlaze/releases/latest/download/thunderblaze.xpi)
+
 ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backblaze B2 e inserisce un link temporaneo nel messaggio. Chi lo riceve può scaricare il file dal browser, senza installare nulla né creare un account.
+
+Scadenza per singolo allegato, ZIP con password e indicatore di avanzamento sono disponibili dalla versione **0.3.0**. Per informazioni sul trattamento dei dati leggi l’[informativa sulla privacy](store/privacy-it.txt).
 
 ## Installa l’estensione
 
-1. Scarica **`thunderblaze.xpi`** dalla sezione **Assets** della [versione più recente](https://github.com/MarMen1713013/ThunderBlaze/releases). Se la pagina è vuota, il pacchetto non è ancora disponibile.
+1. Usa il pulsante qui sopra per scaricare **`thunderblaze.xpi`**.
 2. In Thunderbird Desktop (versione 115 o successiva) apri **☰ → Componenti aggiuntivi e temi**.
 3. Dal menu con l’ingranaggio scegli **Installa componente aggiuntivo da file…**, seleziona il file scaricato e conferma.
 
@@ -12,7 +16,7 @@ ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backbl
 
 Ti servono un **bucket privato**, cioè lo spazio in cui conservare gli allegati, e una **Application Key** con permessi di lettura e scrittura limitati a quel bucket. Se devi ancora crearli, segui la [guida di Backblaze](https://www.backblaze.com/docs/cloud-storage-developer-quick-start-guide).
 
-In Thunderbird apri **Impostazioni → Composizione → Allegati** e scegli **Aggiungi thunderblaze**. Compila i campi con i dati di Backblaze.
+In Thunderbird apri **Impostazioni → Composizione → Allegati** e scegli **Aggiungi ThunderBlaze**. Compila i campi con i dati di Backblaze.
 
 | Campo | Cosa inserire |
 | --- | --- |
@@ -29,16 +33,31 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 ## Invia un file
 
 1. Scrivi un messaggio e allega il file come al solito.
-2. Fai clic destro sull’allegato e scegli **Converti in… → thunderblaze**.
-3. Attendi che il link compaia nel messaggio, poi invia.
+2. Fai clic destro sull’allegato e scegli **Converti in… → ThunderBlaze**.
+3. Nella finestra **Opzioni del link** scegli la durata, inserisci una password se vuoi proteggere il file e premi **Carica**. La scelta vale solo per questo allegato. Per il prossimo ritroverai la durata del tuo account.
+4. Attendi che il link compaia nel messaggio, poi invia.
 
 Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevuto. Trovi altre modalità di invio nella [guida di Thunderbird a Filelink](https://support.mozilla.org/it/kb/filelink-allegati-grosse-dimensioni).
+
+## Segui il caricamento
+
+Il pulsante **ThunderBlaze** nella barra della finestra di composizione mostra la percentuale complessiva degli invii in corso nel messaggio. Fai clic per vedere i byte inviati, la velocità media e il tempo residuo stimato per ciascun allegato. Durante la creazione di uno ZIP la dimensione finale può cambiare. Il simbolo ≈ indica una stima.
+
+Se per 30 secondi non arrivano aggiornamenti, compare **In attesa di dati**. La percentuale si ferma al 99% finché Backblaze conferma il caricamento e il link è pronto. Per annullare, fai clic destro sull’allegato e scegli il comando di annullamento.
+
+ThunderBlaze usa i permessi di rete per contattare Backblaze e bloccare i reindirizzamenti dei caricamenti in corso. Il controllo riguarda le richieste di invio all’indirizzo dell’allegato.
+
+## Proteggi un allegato con una password
+
+Lascia vuoti i campi della password per caricare il file originale. Se inserisci e confermi una password, ThunderBlaze crea sul tuo dispositivo uno ZIP cifrato con AES-256 e carica solo l’archivio. Anche per i file grandi, le parti vengono cifrate prima dell’invio.
+
+Chiunque abbia il link può scaricare lo ZIP e vedere il nome del file. Per aprirne il contenuto serve un programma compatibile con ZIP AES, come 7-Zip, e la password. Comunicala al destinatario su un altro canale. ThunderBlaze non la salva e non può recuperarla.
 
 ## Se il file supera 64 MiB (dalla versione 0.2.0)
 
 ThunderBlaze divide automaticamente il file in parti da 16 MiB. Se la connessione si interrompe, riprova a inviare la parte interessata fino a due volte. Il destinatario riceve un unico link per il file completo.
 
-L’indicatore accanto all’allegato segnala che il caricamento è in corso. Per interromperlo, fai clic destro sull’allegato e scegli il comando di annullamento. ThunderBlaze prova a rimuovere le parti già inviate. Se manca la connessione, controlla anche i caricamenti incompleti su Backblaze.
+Quando annulli, ThunderBlaze prova a rimuovere le parti già inviate. Se manca la connessione, controlla anche i caricamenti incompleti su Backblaze.
 
 Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti per file (156,25 GiB). Prima di affidarti a un link per un invio importante, prova a scaricare il file e verifica che sia integro.
 
@@ -47,3 +66,12 @@ Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti pe
 **Chiunque abbia il link** può scaricare il file fino alla scadenza, anche se ha ricevuto il messaggio da un’altra persona. La durata parte quando ThunderBlaze crea il link. Se riprendi una vecchia bozza, rimuovi l’allegato Filelink e converti di nuovo il file originale per ottenere un link nuovo.
 
 **Alla scadenza il file resta su Backblaze B2.** Puoi eliminarlo dal bucket nella cartella `attachments/` o impostare regole di conservazione. Se annulli un caricamento, controlla il bucket perché il file potrebbe essere già arrivato.
+
+
+## Assistenza
+
+Puoi segnalare un problema su [GitHub Issues](https://github.com/MarMen1713013/ThunderBlaze/issues). Indica le versioni di Thunderbird e ThunderBlaze e il passaggio in cui si verifica il problema. Evita nomi di file, indirizzi, chiavi, password e link di download.
+
+## Licenza
+
+Dalla versione 0.3.0 ThunderBlaze è distribuita con licenza [GNU GPL versione 3 o successiva](LICENSE). Trovi il codice sorgente nella [pagina della tua versione](https://github.com/MarMen1713013/ThunderBlaze/releases). L’[avviso originale](NOTICE) accompagna il codice delle versioni precedenti distribuite con licenza MIT.

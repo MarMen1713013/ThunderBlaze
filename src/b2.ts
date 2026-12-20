@@ -1,3 +1,6 @@
+import type { Transfer } from "./progress";
+import { putWithProgress } from "./put";
+import { archiveParts } from "./archive";
 import { SignatureV4 } from "@smithy/signature-v4";
 import { HttpRequest } from "@smithy/protocol-http";
 import { Sha256 } from "@aws-crypto/sha256-js";
@@ -9,7 +12,7 @@ function encodeSegment(name: string) {
     "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
 
-export async function upload(settings: Settings, secret: string, file: File, name: string, signal: AbortSignal) {
+export async function upload(settings: Settings, secret: string, file: File, name: string, signal: AbortSignal, password?: string, progress?: Transfer) {
   const {endpoint, bucket, keyId, expires} = validate(settings);
   signal.throwIfAborted();
   if (file.size > uploadLimit) throw new UserError("Il file supera il limite di 10.000 parti da 16 MiB.");
@@ -19,7 +22,7 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     service: "s3", region: hostname.split(".")[1], sha256: Sha256, uriEscapePath: false
   });
   const cleanName = name.replace(/[/\\\u0000-\u001f\u007f]/g, "_").replace(/^\.{1,2}$/, "_") || "allegato";
-  const path = "/" + bucket + "/attachments/" + crypto.randomUUID() + "/" + encodeSegment(cleanName);
+  const path = "/" + bucket + "/attachments/" + crypto.randomUUID() + "/" + encodeSegment(password ? cleanName + ".zip" : cleanName);
   const objectUrl = endpoint + path;
   const send: Send = async ({method, query, contentType, body, signal, phase}) => {
     signal.throwIfAborted();
@@ -41,7 +44,12 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     signal.throwIfAborted();
     let response: Response;
     try {
-      response = await fetch(url, {method, headers, body, signal, redirect: "error", credentials: "omit"});
+      if (method === "PUT" && progress && body instanceof ArrayBuffer) {
+        response = await putWithProgress(url, headers, body, signal, progress, Number(query?.partNumber ?? 1));
+      } else {
+        if (method === "POST" && query?.uploadId) progress?.completing();
+        response = await fetch(url, {method, headers, body, signal, redirect: "error", credentials: "omit"});
+      }
     } catch {
       signal.throwIfAborted();
       throw new TemporaryError(phase + " interrotto. Verifica rete ed endpoint.");
@@ -55,11 +63,20 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     return response;
   };
 
-  const contentType = file.type || "application/octet-stream";
+  const contentType = password ? "application/zip" : file.type || "application/octet-stream";
+  const archive = password ? (stop: AbortSignal) => archiveParts(file, cleanName, password, stop, size => progress?.archiveSize(size)) : undefined;
   if (file.size > multipartThreshold) {
-    await multipartUpload(file, contentType, send, signal);
+    await multipartUpload(file, contentType, send, signal, archive);
   } else {
-    await send({method: "PUT", contentType, body: await file.arrayBuffer(), signal, phase: "Upload B2"});
+    let body: ArrayBuffer;
+    if (archive) {
+      const blocks: ArrayBuffer[] = [];
+      for await (const block of archive(signal)) blocks.push(block);
+      body = await new Blob(blocks).arrayBuffer();
+    } else {
+      body = await file.arrayBuffer();
+    }
+    await send({method: "PUT", contentType, body, signal, phase: "Upload B2"});
   }
   signal.throwIfAborted();
   const date = new Date();
@@ -74,7 +91,10 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     }
     return {
       url: url.href,
-      templateInfo: {download_expiry_date: {timestamp: date.getTime() + expires * 1000}}
+      templateInfo: {
+        download_expiry_date: {timestamp: date.getTime() + expires * 1000},
+        ...(password ? {service_name: "ThunderBlaze · ZIP con password", download_password_protected: true} : {})
+      }
     };
   } catch {
     throw new UserError("Upload completato, generazione del link di download fallita.");

@@ -1,3 +1,5 @@
+import { snapshots, Transfer } from "./progress";
+import { chooseOptions, handleOptions } from "./options";
 import { upload } from "./b2";
 import { type Settings, validate, uploadLimit, UserError } from "./config";
 
@@ -50,6 +52,10 @@ cloud.onAccountDeleted.addListener(async id => {
 
 messenger.runtime.onMessage.addListener(async (message, sender) => {
   try {
+    if (message.action === "progress") {
+      return sender.url === messenger.runtime.getURL("progress.html") ? snapshots(message.tabId) : [];
+    }
+    if (message.action === "options" || message.action === "upload" || message.action === "cancel") return handleOptions(message, sender.url);
     const page = new URL(sender.url || "about:blank");
     const id = page.searchParams.get("accountId");
     page.search = "";
@@ -75,16 +81,21 @@ messenger.runtime.onMessage.addListener(async (message, sender) => {
   }
 });
 
-cloud.onFileUpload.addListener(async (account, file) => {
+cloud.onFileUpload.addListener(async (account, file, tab) => {
   const session = accounts.get(account.id);
   if (!session) return {error: "Inserisci la chiave nelle impostazioni di thunderblaze."};
   const key = account.id + ":" + file.id;
   const controller = new AbortController();
   active.set(key, controller);
+  let progress: Transfer | undefined;
   try {
+    const options = await chooseOptions(file.name, session.settings.expires, controller.signal);
+    if (!options) return {aborted: true};
+    if (tab) progress = new Transfer(tab.id, file.name, file.data.size);
     await acquireSlot(controller.signal);
     try {
-      const result = await upload(session.settings, session.secret, file.data, file.name, controller.signal);
+      progress?.prepare(Boolean(options.password));
+      const result = await upload({...session.settings, expires: options.expires}, session.secret, file.data, file.name, controller.signal, options.password, progress);
       return controller.signal.aborted ? {aborted: true} : result;
     } finally {
       releaseSlot();
@@ -94,6 +105,7 @@ cloud.onFileUpload.addListener(async (account, file) => {
     return {error: error instanceof UserError ? error.message : "Impossibile preparare o firmare il caricamento."};
   } finally {
     active.delete(key);
+    progress?.close();
   }
 });
 cloud.onFileUploadAbort.addListener((account, fileId) => active.get(account.id + ":" + fileId)?.abort());

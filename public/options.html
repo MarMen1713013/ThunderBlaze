@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThunderBlaze · Opzioni del link</title>
+  <link rel="stylesheet" href="transfer.css">
+  <script defer src="options-page.js"></script>
+</head>
+<body>
+  <header><img src="icons/thunderblaze.svg" width="32" height="32" alt="">Opzioni del link</header>
+  <bdi id="filename"></bdi>
+  <form>
+    <label>Validità per questo allegato
+      <select id="expires">
+        <option value="3600">1 ora</option><option value="86400">24 ore</option>
+        <option value="259200">3 giorni</option><option value="604800">7 giorni</option>
+      </select>
+    </label>
+    <label>Password ZIP (facoltativa)
+      <input id="password" type="password" autocomplete="new-password">
+    </label>
+    <label>Conferma password
+      <input id="confirm" type="password" autocomplete="new-password">
+    </label>
+    <small>Lascia vuoto per inviare il file originale. Per uno ZIP protetto, comunica la password al destinatario su un altro canale.</small>
+    <p role="alert"></p>
+    <footer><button type="button" id="cancel">Annulla</button><button type="submit" disabled>Carica</button></footer>
+  </form>
+</body>
+</html>
