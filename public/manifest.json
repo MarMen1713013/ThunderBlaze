@@ -18,7 +18,12 @@
     "gecko": { "id": "thunderblaze@thunderblaze.local", "strict_min_version": "115.0" }
   },
   "background": { "scripts": ["background.js"], "persistent": true },
-  "permissions": ["storage", "https://*.backblazeb2.com/*"],
+  "compose_action": {
+    "default_title": "ThunderBlaze",
+    "default_icon": "icons/thunderblaze.svg",
+    "default_popup": "progress.html"
+  },
+  "permissions": ["storage", "webRequest", "webRequestBlocking", "https://*.backblazeb2.com/*"],
   "content_security_policy": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://*.backblazeb2.com",
   "cloud_file": {
     "name": "thunderblaze",

@@ -10,8 +10,9 @@ const name = "caffè & !.txt";
 const file = {id: 42, name, data: new File(["hello"], name, {type: "text/plain"})};
 const account = {id: "account1"};
 
-function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), timer = setTimeout, autoConfirm = true} = {}) {
+function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), timer = setTimeout, autoConfirm = true, xhr, now = () => 0} = {}) {
   const events = {};
+  const badges = [];
   const windows = new Map();
   let nextWindow = 1;
   const register = name => ({addListener: listener => { events[name] = listener; }});
@@ -28,9 +29,11 @@ function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), t
     static now() { return Date.parse("2026-01-01T00:00:00Z"); }
   }
   runInNewContext(background, {
-    Blob, Response, CompressionStream, DecompressionStream, ReadableStream, WritableStream, TransformStream, TextDecoder, URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
+    performance: {now}, XMLHttpRequest: xhr, Blob, Response, CompressionStream, DecompressionStream, ReadableStream, WritableStream, TransformStream, TextDecoder, URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
     crypto: {randomUUID: uuid, getRandomValues: crypto.getRandomValues.bind(crypto), subtle: crypto.subtle}, fetch,
     messenger: {
+      composeAction: {setBadgeText: async details => { badges.push(details); }},
+      webRequest: {onHeadersReceived: register("headers")},
       windows: {
         onRemoved: register("closed"),
         async create({url}) {
@@ -53,7 +56,7 @@ function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), t
     }
   });
   const send = (message, id = account.id) => events.message(message, {url: origin + "settings.html?accountId=" + id});
-  return {events, send, storage, windows, save: (values = settings) => send({action: "save", settings: values, secret})};
+  return {events, send, storage, windows, badges, save: (values = settings) => send({action: "save", settings: values, secret})};
 }
 
 export { account, file, provider, secret, settings };

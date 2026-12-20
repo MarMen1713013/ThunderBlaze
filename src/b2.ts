@@ -1,3 +1,5 @@
+import type { Transfer } from "./progress";
+import { putWithProgress } from "./put";
 import { archiveParts } from "./archive";
 import { SignatureV4 } from "@smithy/signature-v4";
 import { HttpRequest } from "@smithy/protocol-http";
@@ -10,7 +12,7 @@ function encodeSegment(name: string) {
     "%" + c.charCodeAt(0).toString(16).toUpperCase());
 }
 
-export async function upload(settings: Settings, secret: string, file: File, name: string, signal: AbortSignal, password?: string) {
+export async function upload(settings: Settings, secret: string, file: File, name: string, signal: AbortSignal, password?: string, progress?: Transfer) {
   const {endpoint, bucket, keyId, expires} = validate(settings);
   signal.throwIfAborted();
   if (file.size > uploadLimit) throw new UserError("Il file supera il limite di 10.000 parti da 16 MiB.");
@@ -42,7 +44,12 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     signal.throwIfAborted();
     let response: Response;
     try {
-      response = await fetch(url, {method, headers, body, signal, redirect: "error", credentials: "omit"});
+      if (method === "PUT" && progress && body instanceof ArrayBuffer) {
+        response = await putWithProgress(url, headers, body, signal, progress, Number(query?.partNumber ?? 1));
+      } else {
+        if (method === "POST" && query?.uploadId) progress?.completing();
+        response = await fetch(url, {method, headers, body, signal, redirect: "error", credentials: "omit"});
+      }
     } catch {
       signal.throwIfAborted();
       throw new TemporaryError(phase + " interrotto. Verifica rete ed endpoint.");
@@ -57,7 +64,7 @@ export async function upload(settings: Settings, secret: string, file: File, nam
   };
 
   const contentType = password ? "application/zip" : file.type || "application/octet-stream";
-  const archive = password ? (stop: AbortSignal) => archiveParts(file, cleanName, password, stop) : undefined;
+  const archive = password ? (stop: AbortSignal) => archiveParts(file, cleanName, password, stop, size => progress?.archiveSize(size)) : undefined;
   if (file.size > multipartThreshold) {
     await multipartUpload(file, contentType, send, signal, archive);
   } else {

@@ -3,7 +3,7 @@ import { partSize, UserError } from "./config";
 
 // The stream provides backpressure while B2 is busy. No cleartext or password is
 // written to disk, and the archive never has to fit in one ArrayBuffer.
-export async function* archiveParts(file: File, entry: string, password: string, signal: AbortSignal) {
+export async function* archiveParts(file: File, entry: string, password: string, signal: AbortSignal, sizeReady: (size: number) => void) {
   const stream = new TransformStream<Uint8Array, Uint8Array>();
   const reader = stream.readable.getReader();
   const writer = new ZipWriter(stream.writable, {
@@ -20,11 +20,12 @@ export async function* archiveParts(file: File, entry: string, password: string,
   signal.addEventListener("abort", cancel, {once: true});
   try {
     let buffer = new Uint8Array(partSize);
-    let used = 0;
+    let used = 0, size = 0;
     for (;;) {
       signal.throwIfAborted();
       const {done, value} = await reader.read();
       if (done) break;
+      size += value.byteLength;
       for (let offset = 0; offset < value.length;) {
         const length = Math.min(value.length - offset, partSize - used);
         buffer.set(value.subarray(offset, offset + length), used);
@@ -38,6 +39,7 @@ export async function* archiveParts(file: File, entry: string, password: string,
       }
     }
     await writing;
+    sizeReady(size);
     if (used) yield buffer.buffer.slice(0, used);
   } catch {
     signal.throwIfAborted();

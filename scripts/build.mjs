@@ -10,7 +10,7 @@ cpSync("public", output, {recursive: true});
 cpSync("LICENSE", join(output, "LICENSE"));
 const require = createRequire(import.meta.url);
 const cli = join(dirname(require.resolve("esbuild/package.json")), "bin/esbuild");
-execFileSync(cli, ["src/background.ts", "src/settings.ts", "src/options-page.ts", "--bundle", "--platform=browser",
+execFileSync(cli, ["src/background.ts", "src/settings.ts", "src/options-page.ts", "src/progress-page.ts", "--bundle", "--platform=browser",
   "--format=iife", "--target=firefox115", "--outdir=" + output, "--metafile=dist/inputs.json"], {stdio: "inherit"});
 
 // Include licenses only for packages contributing code to the extension.
