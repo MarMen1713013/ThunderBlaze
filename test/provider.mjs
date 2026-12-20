@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs";
+import { DOMParser } from "@xmldom/xmldom";
+import { runInNewContext } from "node:vm";
+
+const background = readFileSync(new URL("../dist/addon/background.js", import.meta.url), "utf8");
+const origin = "moz-extension://thunderblaze-test/";
+const settings = {bucket: "bucket-test", endpoint: "https://s3.eu-central-003.backblazeb2.com", keyId: "testKeyId", expires: 3600};
+const secret = "secret-for-tests";
+const name = "caffè & !.txt";
+const file = {id: 42, name, data: new File(["hello"], name, {type: "text/plain"})};
+const account = {id: "account1"};
+
+function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), timer = setTimeout} = {}) {
+  const events = {};
+  const register = name => ({addListener: listener => { events[name] = listener; }});
+  const cloudFile = {
+    getAccount: async id => ({id}),
+    getAllAccounts: async () => [account],
+    updateAccount: async (id, values) => ({id, ...values})
+  };
+  for (const name of ["onFileUpload", "onFileUploadAbort", "onFileDeleted", "onAccountAdded", "onAccountDeleted"]) {
+    cloudFile[name] = register(name);
+  }
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : ["2026-01-01T00:00:00Z"])); }
+    static now() { return Date.parse("2026-01-01T00:00:00Z"); }
+  }
+  runInNewContext(background, {
+    URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
+    crypto: {randomUUID: uuid, subtle: crypto.subtle}, fetch,
+    messenger: {
+      cloudFile, runtime: {getURL: path => origin + path, onMessage: register("message")},
+      storage: {local: {
+        get: async key => ({[key]: storage[key]}),
+        set: async value => Object.assign(storage, value),
+        remove: async key => { delete storage[key]; }
+      }}
+    }
+  });
+  const send = (message, id = account.id) => events.message(message, {url: origin + "settings.html?accountId=" + id});
+  return {events, send, storage, save: (values = settings) => send({action: "save", settings: values, secret})};
+}
+
+export { account, file, provider, secret, settings };

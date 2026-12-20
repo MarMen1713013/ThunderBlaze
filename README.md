@@ -1,6 +1,6 @@
 # <img src="public/icons/thunderblaze.svg" width="48" height="48" alt="" align="absmiddle"> ThunderBlaze
 
-Con ThunderBlaze puoi inviare da Thunderbird file fino a **64 MiB per allegato**. L’estensione carica il file nel tuo spazio privato su Backblaze B2 e inserisce un link temporaneo nel messaggio. Chi lo riceve può scaricare il file dal browser, senza installare nulla né creare un account.
+ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backblaze B2 e inserisce un link temporaneo nel messaggio. Chi lo riceve può scaricare il file dal browser, senza installare nulla né creare un account.
 
 ## Installa l’estensione
 
@@ -33,6 +33,14 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 3. Attendi che il link compaia nel messaggio, poi invia.
 
 Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevuto. Trovi altre modalità di invio nella [guida di Thunderbird a Filelink](https://support.mozilla.org/it/kb/filelink-allegati-grosse-dimensioni).
+
+## Se il file supera 64 MiB (dalla versione 0.2.0)
+
+ThunderBlaze divide automaticamente il file in parti da 16 MiB. Se la connessione si interrompe, riprova a inviare la parte interessata fino a due volte. Il destinatario riceve un unico link per il file completo.
+
+L’indicatore accanto all’allegato segnala che il caricamento è in corso. Per interromperlo, fai clic destro sull’allegato e scegli il comando di annullamento. ThunderBlaze prova a rimuovere le parti già inviate. Se manca la connessione, controlla anche i caricamenti incompleti su Backblaze.
+
+Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti per file (156,25 GiB). Prima di affidarti a un link per un invio importante, prova a scaricare il file e verifica che sia integro.
 
 ## Chi può scaricare il file e per quanto tempo?
 

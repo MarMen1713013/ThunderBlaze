@@ -1,4 +1,6 @@
-export const uploadLimit = 64 * 1024 * 1024;
+export const multipartThreshold = 64 * 1024 ** 2;
+export const partSize = 16 * 1024 ** 2;
+export const uploadLimit = 10_000 * partSize; // S3 numbers parts from 1 to 10,000.
 export const durations = [3600, 86400, 259200, 604800];
 
 export interface Settings {
@@ -9,6 +11,7 @@ export interface Settings {
 }
 
 export class UserError extends Error {}
+export class TemporaryError extends UserError {}
 
 export function validate(input: Settings): Settings {
   const endpoint = input.endpoint.trim().replace(/\/$/, "");
