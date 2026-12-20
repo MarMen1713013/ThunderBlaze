@@ -8,6 +8,7 @@ rmSync(output, {recursive: true, force: true});
 mkdirSync(output, {recursive: true});
 cpSync("public", output, {recursive: true});
 cpSync("LICENSE", join(output, "LICENSE"));
+cpSync("NOTICE", join(output, "NOTICE"));
 const require = createRequire(import.meta.url);
 const cli = join(dirname(require.resolve("esbuild/package.json")), "bin/esbuild");
 execFileSync(cli, ["src/background.ts", "src/settings.ts", "src/options-page.ts", "src/progress-page.ts", "--bundle", "--platform=browser",
