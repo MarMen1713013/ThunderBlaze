@@ -2,6 +2,8 @@
 
 ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backblaze B2 e inserisce un link temporaneo nel messaggio. Chi lo riceve può scaricare il file dal browser, senza installare nulla né creare un account.
 
+Scadenza per singolo allegato, ZIP con password e indicatore di avanzamento sono disponibili dalla versione **0.3.0**. Per informazioni sul trattamento dei dati leggi l’[informativa sulla privacy](store/privacy-it.txt).
+
 ## Installa l’estensione
 
 1. Scarica **`thunderblaze.xpi`** dalla sezione **Assets** della [versione più recente](https://github.com/MarMen1713013/ThunderBlaze/releases). Se la pagina è vuota, il pacchetto non è ancora disponibile.
@@ -12,7 +14,7 @@ ThunderBlaze carica gli allegati di Thunderbird nel tuo spazio privato su Backbl
 
 Ti servono un **bucket privato**, cioè lo spazio in cui conservare gli allegati, e una **Application Key** con permessi di lettura e scrittura limitati a quel bucket. Se devi ancora crearli, segui la [guida di Backblaze](https://www.backblaze.com/docs/cloud-storage-developer-quick-start-guide).
 
-In Thunderbird apri **Impostazioni → Composizione → Allegati** e scegli **Aggiungi thunderblaze**. Compila i campi con i dati di Backblaze.
+In Thunderbird apri **Impostazioni → Composizione → Allegati** e scegli **Aggiungi ThunderBlaze**. Compila i campi con i dati di Backblaze.
 
 | Campo | Cosa inserire |
 | --- | --- |
@@ -29,7 +31,7 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 ## Invia un file
 
 1. Scrivi un messaggio e allega il file come al solito.
-2. Fai clic destro sull’allegato e scegli **Converti in… → thunderblaze**.
+2. Fai clic destro sull’allegato e scegli **Converti in… → ThunderBlaze**.
 3. Nella finestra **Opzioni del link** scegli la durata, inserisci una password se vuoi proteggere il file e premi **Carica**. La scelta vale solo per questo allegato. Per il prossimo ritroverai la durata del tuo account.
 4. Attendi che il link compaia nel messaggio, poi invia.
 
@@ -62,3 +64,8 @@ Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti pe
 **Chiunque abbia il link** può scaricare il file fino alla scadenza, anche se ha ricevuto il messaggio da un’altra persona. La durata parte quando ThunderBlaze crea il link. Se riprendi una vecchia bozza, rimuovi l’allegato Filelink e converti di nuovo il file originale per ottenere un link nuovo.
 
 **Alla scadenza il file resta su Backblaze B2.** Puoi eliminarlo dal bucket nella cartella `attachments/` o impostare regole di conservazione. Se annulli un caricamento, controlla il bucket perché il file potrebbe essere già arrivato.
+
+
+## Assistenza
+
+Puoi segnalare un problema su [GitHub Issues](https://github.com/MarMen1713013/ThunderBlaze/issues). Indica le versioni di Thunderbird e ThunderBlaze e il passaggio in cui si verifica il problema. Evita nomi di file, indirizzi, chiavi, password e link di download.

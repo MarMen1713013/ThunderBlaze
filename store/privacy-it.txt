@@ -1,0 +1,13 @@
+Informativa sulla privacy di ThunderBlaze
+
+ThunderBlaze invia un allegato a Backblaze B2 quando scegli questo servizio in Thunderbird e confermi il caricamento. Usa il bucket privato configurato da te. Backblaze riceve tramite HTTPS il file o lo ZIP cifrato, il nome del file nel percorso dell’oggetto, il tipo e la dimensione dei dati, il nome del bucket, l’identificativo della chiave, la firma della richiesta e i dati tecnici di connessione, incluso l’indirizzo IP. Queste informazioni servono a memorizzare il file e renderlo scaricabile.
+
+Se scegli una password, il contenuto viene cifrato in locale in un archivio ZIP AES-256. Il nome del file resta visibile. Senza password il servizio riceve il file originale. La password e la chiave segreta B2 non vengono inserite nel messaggio o trasmesse a Backblaze. La password serve solo a creare l’archivio. La chiave segreta rimane nella memoria dell’estensione durante la sessione.
+
+Nel profilo di Thunderbird l’estensione salva l’endpoint, il bucket, l’identificativo della chiave e la durata predefinita. Rimuovendo l’account FileLink elimini questi dati dalla memoria locale dell’estensione. Le opzioni del singolo allegato e le statistiche di avanzamento restano in memoria durante l’operazione. I permessi sulle richieste di rete servono a bloccare i reindirizzamenti delle richieste di caricamento verso Backblaze. ThunderBlaze non raccoglie telemetria, non installa cookie e non invia dati allo sviluppatore.
+
+Thunderbird inserisce nel messaggio un link che include il percorso dell’oggetto, l’identificativo della chiave, la scadenza e una firma temporanea. Chiunque riceva il link può scaricare il file entro la scadenza, anche se per aprire lo ZIP occorre la password. I link possono restare nelle bozze, nella posta inviata e nelle copie dei destinatari. Il download contatta direttamente Backblaze.
+
+La scadenza non elimina i dati nel bucket. Gestisci i file, le versioni precedenti, le parti incomplete e i tempi di conservazione dal tuo account Backblaze. Per i dati gestiti dal servizio consulta https://www.backblaze.com/company/privacy.html
+
+Assistenza pubblica su https://github.com/MarMen1713013/ThunderBlaze/issues. Non pubblicare credenziali, link di download o dati personali.

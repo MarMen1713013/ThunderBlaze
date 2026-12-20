@@ -1,0 +1,13 @@
+ThunderBlaze privacy notice
+
+When you choose ThunderBlaze in Thunderbird and confirm an upload, the extension sends the attachment to your configured private Backblaze B2 bucket over HTTPS. To store and serve the file, Backblaze receives the original file or encrypted ZIP, the filename in the object path, content type and size, bucket name, key ID, request signature and connection information including the IP address.
+
+If you set a password, the extension encrypts the contents locally using AES-256 ZIP. The filename remains visible. Without a password, Backblaze receives the original file. The ZIP password and B2 secret key are never sent to Backblaze or inserted into your message. The password is used only to create the archive. The extension keeps the secret key in memory for the session.
+
+ThunderBlaze stores the endpoint, bucket, key ID and default link lifetime in the Thunderbird profile. Removing the FileLink account removes its settings from extension storage. Individual attachment choices and upload statistics are held in memory during the operation. Network request permissions are used to prevent redirects of active upload requests to Backblaze. ThunderBlaze collects no telemetry, sets no cookies and sends no data to the developer.
+
+Thunderbird inserts a link containing the object path, key ID, expiration parameters and a temporary signature into the message. Anyone with the link can download the file until expiry. An encrypted ZIP also requires the password to open its contents. Links may remain in drafts, sent mail and recipients’ copies. Downloads connect directly to Backblaze.
+
+Link expiry does not remove stored files. You control retention, file versions and unfinished uploads in your Backblaze account. For information on data handled by Backblaze see https://www.backblaze.com/company/privacy.html
+
+Public support is available at https://github.com/MarMen1713013/ThunderBlaze/issues. Please omit credentials, download links and personal information.
