@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
-  "name": "thunderblaze",
-  "description": "Condividi allegati da Thunderbird con link temporanei al tuo bucket Backblaze B2.",
-  "version": "0.2.0",
+  "name": "ThunderBlaze",
+  "description": "Condividi allegati con link temporanei su Backblaze B2 e ZIP protetti da password.",
+  "version": "0.3.0",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -26,7 +26,7 @@
   "permissions": ["storage", "webRequest", "webRequestBlocking", "https://*.backblazeb2.com/*"],
   "content_security_policy": "default-src 'self'; script-src 'self'; object-src 'none'; connect-src https://*.backblazeb2.com",
   "cloud_file": {
-    "name": "thunderblaze",
+    "name": "ThunderBlaze",
     "management_url": "settings.html",
     "reuse_uploads": false
   }
