@@ -1,5 +1,7 @@
 const form = document.querySelector("form")!;
 const expires = document.querySelector<HTMLSelectElement>("#expires")!;
+const password = document.querySelector<HTMLInputElement>("#password")!;
+const confirm = document.querySelector<HTMLInputElement>("#confirm")!;
 const submit = document.querySelector<HTMLButtonElement>("[type=submit]")!;
 const alert = document.querySelector<HTMLElement>("[role=alert]")!;
 
@@ -26,8 +28,15 @@ document.addEventListener("keydown", event => { if (event.key === "Escape") void
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (submit.disabled) return;
+  if (password.value !== confirm.value) {
+    alert.textContent = "Le password non coincidono.";
+    confirm.focus();
+    return;
+  }
   submit.disabled = true;
-  await message({action: "upload", expires: Number(expires.value)});
+  const pending = message({action: "upload", expires: Number(expires.value), password: password.value});
+  password.value = confirm.value = "";
+  await pending;
   submit.disabled = false;
 });
 export {};

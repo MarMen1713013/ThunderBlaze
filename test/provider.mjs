@@ -28,8 +28,8 @@ function provider({fetch, storage = {}, uuid = crypto.randomUUID.bind(crypto), t
     static now() { return Date.parse("2026-01-01T00:00:00Z"); }
   }
   runInNewContext(background, {
-    URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
-    crypto: {randomUUID: uuid, subtle: crypto.subtle}, fetch,
+    Blob, Response, CompressionStream, DecompressionStream, ReadableStream, WritableStream, TransformStream, TextDecoder, URL, Headers, AbortController, AbortSignal, DOMParser, setTimeout: timer, clearTimeout, ArrayBuffer, Uint8Array, TextEncoder, Date: FixedDate,
+    crypto: {randomUUID: uuid, getRandomValues: crypto.getRandomValues.bind(crypto), subtle: crypto.subtle}, fetch,
     messenger: {
       windows: {
         onRemoved: register("closed"),
