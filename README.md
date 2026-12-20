@@ -71,3 +71,7 @@ Il caricamento in parti è sperimentale. Il limite tecnico è di 10.000 parti pe
 ## Assistenza
 
 Puoi segnalare un problema su [GitHub Issues](https://github.com/MarMen1713013/ThunderBlaze/issues). Indica le versioni di Thunderbird e ThunderBlaze e il passaggio in cui si verifica il problema. Evita nomi di file, indirizzi, chiavi, password e link di download.
+
+## Licenza
+
+Dalla versione 0.3.0 ThunderBlaze è distribuita con licenza [GNU GPL versione 3 o successiva](LICENSE). Trovi il codice sorgente nella [pagina della tua versione](https://github.com/MarMen1713013/ThunderBlaze/releases). L’[avviso originale](NOTICE) accompagna il codice delle versioni precedenti distribuite con licenza MIT.
