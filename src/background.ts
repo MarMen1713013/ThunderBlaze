@@ -88,7 +88,7 @@ cloud.onFileUpload.addListener(async (account, file) => {
     if (!options) return {aborted: true};
     await acquireSlot(controller.signal);
     try {
-      const result = await upload({...session.settings, expires: options.expires}, session.secret, file.data, file.name, controller.signal);
+      const result = await upload({...session.settings, expires: options.expires}, session.secret, file.data, file.name, controller.signal, options.password);
       return controller.signal.aborted ? {aborted: true} : result;
     } finally {
       releaseSlot();

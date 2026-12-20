@@ -1,4 +1,4 @@
-import { partSize, TemporaryError, UserError } from "./config";
+import { partSize, uploadLimit, TemporaryError, UserError } from "./config";
 
 export type Send = (request: {
   method: "POST" | "PUT" | "DELETE";
@@ -60,22 +60,32 @@ async function uploadPart(send: Send, uploadId: string, number: number, body: Ar
   return etag.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export async function multipartUpload(file: File, contentType: string, send: Send, signal: AbortSignal) {
+async function* fileParts(file: File, signal: AbortSignal) {
+  for (let offset = 0; offset < file.size; offset += partSize) {
+    signal.throwIfAborted();
+    yield await file.slice(offset, Math.min(offset + partSize, file.size)).arrayBuffer();
+  }
+}
+
+export async function multipartUpload(file: File, contentType: string, send: Send, signal: AbortSignal,
+  archive?: (signal: AbortSignal) => AsyncGenerator<ArrayBuffer>) {
   const start = "Avvio multipart";
   const created = await send({method: "POST", query: {uploads: ""}, contentType, signal, phase: start});
   const uploadId = await resultField(created, "InitiateMultipartUploadResult", "UploadId", start);
-  const parts = new Array<string>(Math.ceil(file.size / partSize));
+  const parts: string[] = [];
   const workers = new AbortController();
   const stop = () => workers.abort();
   signal.addEventListener("abort", stop, {once: true});
+  const source = archive?.(workers.signal) ?? fileParts(file, workers.signal);
   let next = 0;
 
   async function worker() {
-    while (next < parts.length) {
+    while (true) {
       workers.signal.throwIfAborted();
+      const {done, value: body} = await source.next();
+      if (done) return;
       const index = next++;
-      const offset = index * partSize;
-      const body = await file.slice(offset, Math.min(offset + partSize, file.size)).arrayBuffer();
+      if (index >= uploadLimit / partSize) throw new UserError("Lo ZIP supera il limite di 10.000 parti.");
       const etag = await uploadPart(send, uploadId, index + 1, body, workers.signal);
       parts[index] = "<Part><PartNumber>" + (index + 1) + "</PartNumber><ETag>" + etag + "</ETag></Part>";
     }
@@ -92,7 +102,7 @@ export async function multipartUpload(file: File, contentType: string, send: Sen
     await resultField(completed, "CompleteMultipartUploadResult", "ETag", phase);
   } catch (error) {
     stop();
-    await Promise.allSettled(tasks);
+    await Promise.allSettled([...tasks, source.return(undefined)]);
     // The user's signal may already be aborted. Only cancel this unfinished upload.
     try {
       await retry(send, {

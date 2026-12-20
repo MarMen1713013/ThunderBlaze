@@ -30,10 +30,16 @@ Premi **Salva e attiva**. ThunderBlaze controlla i campi e contatta Backblaze al
 
 1. Scrivi un messaggio e allega il file come al solito.
 2. Fai clic destro sull’allegato e scegli **Converti in… → thunderblaze**.
-3. Nella finestra **Opzioni del link** scegli la durata e premi **Carica**. La scelta vale solo per questo allegato. Per il prossimo ritroverai la durata del tuo account.
+3. Nella finestra **Opzioni del link** scegli la durata, inserisci una password se vuoi proteggere il file e premi **Carica**. La scelta vale solo per questo allegato. Per il prossimo ritroverai la durata del tuo account.
 4. Attendi che il link compaia nel messaggio, poi invia.
 
 Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevuto. Trovi altre modalità di invio nella [guida di Thunderbird a Filelink](https://support.mozilla.org/it/kb/filelink-allegati-grosse-dimensioni).
+
+## Proteggi un allegato con una password
+
+Lascia vuoti i campi della password per caricare il file originale. Se inserisci e confermi una password, ThunderBlaze crea sul tuo dispositivo uno ZIP cifrato con AES-256 e carica solo l’archivio. Anche per i file grandi, le parti vengono cifrate prima dell’invio.
+
+Chiunque abbia il link può scaricare lo ZIP e vedere il nome del file. Per aprirne il contenuto serve un programma compatibile con ZIP AES, come 7-Zip, e la password. Comunicala al destinatario su un altro canale. ThunderBlaze non la salva e non può recuperarla.
 
 ## Se il file supera 64 MiB (dalla versione 0.2.0)
 

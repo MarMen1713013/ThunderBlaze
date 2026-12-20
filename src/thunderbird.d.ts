@@ -34,4 +34,4 @@ interface SettingsMessage {
   settings?: import("./config").Settings;
   secret?: string;
 }
-type OptionMessage = {action: "options"} | {action: "cancel"} | {action: "upload"; expires: number};
+type OptionMessage = {action: "options"} | {action: "cancel"} | {action: "upload"; expires: number; password?: string};

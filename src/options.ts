@@ -2,6 +2,7 @@ import { durations, UserError } from "./config";
 
 export interface LinkOptions {
   expires: number;
+  password?: string;
 }
 
 interface Prompt {
@@ -36,7 +37,7 @@ export function chooseOptions(name: string, expires: number, signal: AbortSignal
     };
     prompts.set(url, prompt);
     signal.addEventListener("abort", cancel, {once: true});
-    messenger.windows.create({type: "popup", url, width: 440, height: 330}).then(win => {
+    messenger.windows.create({type: "popup", url, width: 440, height: 485}).then(win => {
       if (!prompts.has(url)) void messenger.windows.remove(win.id).catch(() => {});
       else prompt.windowId = win.id;
     }).catch(() => prompt.finish(undefined, new UserError("Impossibile aprire le opzioni del link.")));
@@ -50,7 +51,8 @@ export function handleOptions(message: OptionMessage, senderUrl?: string) {
   if (message.action === "cancel") prompt.finish();
   else {
     if (!durations.includes(message.expires)) return {error: "Durata non valida."};
-    prompt.finish({expires: message.expires});
+    if (message.password !== undefined && typeof message.password !== "string") return {error: "Password non valida."};
+    prompt.finish({expires: message.expires, password: message.password});
   }
   return {};
 }
