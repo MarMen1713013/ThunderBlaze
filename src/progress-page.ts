@@ -1,17 +1,7 @@
+import { bytes, duration } from "./format";
+
 const main = document.querySelector("main")!;
 const template = document.querySelector("template")!;
-const number = new Intl.NumberFormat("it-IT", {maximumFractionDigits: 1});
-
-function bytes(amount: number) {
-  const scale = amount < 1024 ? 0 : Math.min(3, Math.floor(Math.log2(amount) / 10));
-  return number.format(amount / 1024 ** scale) + " " + ["B", "KiB", "MiB", "GiB"][scale];
-}
-
-function duration(seconds: number) {
-  if (seconds < 60) return seconds + " s";
-  if (seconds < 3600) return Math.floor(seconds / 60) + " min " + seconds % 60 + " s";
-  return Math.floor(seconds / 3600) + " h " + Math.floor(seconds % 3600 / 60) + " min";
-}
 
 async function refresh() {
   try {
@@ -26,7 +16,7 @@ async function refresh() {
       row.querySelector("progress")!.value = item.percent;
       row.querySelector("div")!.textContent = item.phase + " · " + bytes(item.sent) +
         (item.estimated ? " inviati" : " di " + bytes(item.total));
-      const info = [];
+      const info = ["Durata " + duration(item.elapsed)];
       if (item.speed) info.push(bytes(item.speed) + "/s");
       if (item.seconds) info.push("circa " + duration(item.seconds) + " rimanenti");
       if (item.estimated) info.push("Stima fino alla chiusura dello ZIP");

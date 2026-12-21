@@ -109,11 +109,12 @@ test("chiusura, annullamento e rimozione dell’account prima del caricamento no
     const upload = app.events.onFileUpload(account, file);
     await Promise.resolve();
     const [id, url] = [...app.windows.entries()][0];
-    if (action === "closed") app.events.closed(id);
+    if (action === "closed") { app.windows.delete(id); app.events.closed(id); }
     if (action === "cancel") await app.events.message({action: "cancel"}, {url});
     if (action === "abort") app.events.onFileUploadAbort(account, file.id);
     if (action === "delete") await app.events.onAccountDeleted(account.id);
     assert.equal((await upload).aborted, true);
+    assert.equal(app.windows.size, 0);
     assert.ok((await app.events.message({action: "upload", expires: 3600}, {url})).error);
   }
   assert.equal(calls, 0);
