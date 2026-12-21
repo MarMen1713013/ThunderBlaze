@@ -41,9 +41,11 @@ Per la prima prova, invia un piccolo file al tuo indirizzo e apri il link ricevu
 
 ## Segui il caricamento
 
-Il pulsante **ThunderBlaze** nella barra della finestra di composizione mostra la percentuale complessiva degli invii in corso nel messaggio. Fai clic per vedere i byte inviati, la velocità media e il tempo residuo stimato per ciascun allegato. Durante la creazione di uno ZIP la dimensione finale può cambiare. Il simbolo ≈ indica una stima.
+Dalla versione **0.3.1**, quando premi **Carica** la stessa finestra mostra la percentuale, i dati inviati e il tempo trascorso. La velocità media e il tempo residuo stimato compaiono appena ci sono dati sufficienti. Durante la creazione di uno ZIP la dimensione finale può cambiare. Il simbolo ≈ indica una stima.
 
-Se per 30 secondi non arrivano aggiornamenti, compare **In attesa di dati**. La percentuale si ferma al 99% finché Backblaze conferma il caricamento e il link è pronto. Per annullare, fai clic destro sull’allegato e scegli il comando di annullamento.
+Puoi premere **Nascondi** o chiudere la finestra per continuare a scrivere mentre il file viene caricato. Per rivedere i dettagli, fai clic su **ThunderBlaze** nella barra della finestra di composizione. Il pulsante mostra la percentuale complessiva degli invii in corso nel messaggio.
+
+Se per 30 secondi non arrivano aggiornamenti durante l’invio, compare **In attesa di dati**. La percentuale si ferma al 99% finché Backblaze conferma il caricamento e il link è pronto. Per interrompere il trasferimento, premi **Annulla caricamento** oppure fai clic destro sull’allegato e scegli il comando di annullamento.
 
 ThunderBlaze usa i permessi di rete per contattare Backblaze e bloccare i reindirizzamenti dei caricamenti in corso. Il controllo riguarda le richieste di invio all’indirizzo dell’allegato.
 

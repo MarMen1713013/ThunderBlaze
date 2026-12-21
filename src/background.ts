@@ -1,5 +1,5 @@
-import { snapshots, Transfer } from "./progress";
-import { chooseOptions, handleOptions } from "./options";
+import { snapshots } from "./progress";
+import { chooseOptions, handleOptions, type Selection } from "./options";
 import { upload } from "./b2";
 import { type Settings, validate, uploadLimit, UserError } from "./config";
 
@@ -55,7 +55,9 @@ messenger.runtime.onMessage.addListener(async (message, sender) => {
     if (message.action === "progress") {
       return sender.url === messenger.runtime.getURL("progress.html") ? snapshots(message.tabId) : [];
     }
-    if (message.action === "options" || message.action === "upload" || message.action === "cancel") return handleOptions(message, sender.url);
+    if (message.action === "options" || message.action === "upload" || message.action === "cancel" || message.action === "hide") {
+      return handleOptions(message, sender.url);
+    }
     const page = new URL(sender.url || "about:blank");
     const id = page.searchParams.get("accountId");
     page.search = "";
@@ -87,14 +89,14 @@ cloud.onFileUpload.addListener(async (account, file, tab) => {
   const key = account.id + ":" + file.id;
   const controller = new AbortController();
   active.set(key, controller);
-  let progress: Transfer | undefined;
+  let options: Selection | undefined;
   try {
-    const options = await chooseOptions(file.name, session.settings.expires, controller.signal);
+    options = await chooseOptions(file, session.settings.expires, controller, tab?.id);
     if (!options) return {aborted: true};
-    if (tab) progress = new Transfer(tab.id, file.name, file.data.size);
+    const {progress} = options;
     await acquireSlot(controller.signal);
     try {
-      progress?.prepare(Boolean(options.password));
+      progress.prepare(Boolean(options.password));
       const result = await upload({...session.settings, expires: options.expires}, session.secret, file.data, file.name, controller.signal, options.password, progress);
       return controller.signal.aborted ? {aborted: true} : result;
     } finally {
@@ -105,7 +107,8 @@ cloud.onFileUpload.addListener(async (account, file, tab) => {
     return {error: error instanceof UserError ? error.message : "Impossibile preparare o firmare il caricamento."};
   } finally {
     active.delete(key);
-    progress?.close();
+    options?.progress.close();
+    options?.close();
   }
 });
 cloud.onFileUploadAbort.addListener((account, fileId) => active.get(account.id + ":" + fileId)?.abort());
