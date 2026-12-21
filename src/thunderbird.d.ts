@@ -25,7 +25,7 @@ declare const messenger: {
     updateAccount(id: string, values: {configured: boolean; uploadSizeLimit?: number}): Promise<TbAccount | undefined>;
     onAccountAdded: TbEvent<(account: TbAccount) => void>;
     onAccountDeleted: TbEvent<(id: string) => void>;
-    onFileUpload: TbEvent<(account: TbAccount, file: TbFile, tab?: {id: number}) => Promise<object>>;
+    onFileUpload: TbEvent<(account: TbAccount, file: TbFile, tab?: {id: number} | null) => Promise<object>>;
     onFileDeleted: TbEvent<(account: TbAccount, id: number) => void>;
     onFileUploadAbort: TbEvent<(account: TbAccount, id: number) => void>;
   };
@@ -38,7 +38,7 @@ declare const messenger: {
     getURL(path: string): string;
     onMessage: TbEvent<(message: SettingsMessage | OptionMessage | ProgressMessage, sender: {url?: string}) => Promise<object>>;
     sendMessage(message: ProgressMessage): Promise<import("./progress").Snapshot[]>;
-    sendMessage(message: OptionMessage): Promise<{name?: string; expires?: number; error?: string}>;
+    sendMessage(message: OptionMessage): Promise<{name?: string; expires?: number; progress?: import("./progress").Snapshot; error?: string}>;
     sendMessage(message: SettingsMessage): Promise<{settings?: import("./config").Settings; ready?: boolean; error?: string}>;
   };
 };
@@ -47,5 +47,5 @@ interface SettingsMessage {
   settings?: import("./config").Settings;
   secret?: string;
 }
-type OptionMessage = {action: "options"} | {action: "cancel"} | {action: "upload"; expires: number; password?: string};
+type OptionMessage = {action: "options"} | {action: "cancel"} | {action: "hide"} | {action: "upload"; expires: number; password?: string};
 type ProgressMessage = {action: "progress"; tabId: number};

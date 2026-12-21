@@ -1,58 +1,84 @@
 import { durations, UserError } from "./config";
+import { Transfer } from "./progress";
 
-export interface LinkOptions {
+export interface Selection {
   expires: number;
   password?: string;
+  progress: Transfer;
+  close(): void;
 }
 
 interface Prompt {
   name: string;
-  defaults: LinkOptions;
+  expires: number;
   windowId?: number;
-  finish(value?: LinkOptions, error?: UserError): void;
+  progress?: Transfer;
+  start(expires: number, password?: string): Transfer;
+  cancel(): void;
+  close(): void;
 }
 
 const prompts = new Map<string, Prompt>();
 
 messenger.windows.onRemoved.addListener(id => {
   for (const prompt of prompts.values()) {
-    if (prompt.windowId === id) prompt.finish();
+    if (prompt.windowId === id) {
+      prompt.windowId = undefined;
+      prompt.close();
+    }
   }
 });
 
-export function chooseOptions(name: string, expires: number, signal: AbortSignal) {
+export function chooseOptions(file: TbFile, expires: number, controller: AbortController, tabId?: number) {
+  const {signal} = controller;
   signal.throwIfAborted();
   const url = messenger.runtime.getURL("options.html") + "?id=" + crypto.randomUUID();
-  return new Promise<LinkOptions | undefined>((resolve, reject) => {
-    const cancel = () => prompt.finish();
+  return new Promise<Selection | undefined>((resolve, reject) => {
     const prompt: Prompt = {
-      name, defaults: {expires},
-      finish(value, error) {
+      name: file.name, expires,
+      start(duration, password) {
+        const progress = new Transfer(tabId, file.name, file.data.size);
+        prompt.progress = progress;
+        resolve({expires: duration, password, progress, close: prompt.close});
+        return progress;
+      },
+      cancel: () => controller.abort(),
+      close() {
         if (!prompts.delete(url)) return;
-        signal.removeEventListener("abort", cancel);
+        signal.removeEventListener("abort", prompt.close);
         if (prompt.windowId !== undefined) void messenger.windows.remove(prompt.windowId).catch(() => {});
-        if (error) reject(error);
-        else resolve(value);
+        // Closing the window after confirmation only hides the transfer.
+        if (!prompt.progress) resolve(undefined);
       }
     };
     prompts.set(url, prompt);
-    signal.addEventListener("abort", cancel, {once: true});
+    signal.addEventListener("abort", prompt.close, {once: true});
     messenger.windows.create({type: "popup", url, width: 440, height: 485}).then(win => {
       if (!prompts.has(url)) void messenger.windows.remove(win.id).catch(() => {});
       else prompt.windowId = win.id;
-    }).catch(() => prompt.finish(undefined, new UserError("Impossibile aprire le opzioni del link.")));
+    }).catch(() => {
+      reject(new UserError("Impossibile aprire le opzioni del link."));
+      prompt.close();
+    });
   });
 }
 
 export function handleOptions(message: OptionMessage, senderUrl?: string) {
   const prompt = senderUrl && prompts.get(senderUrl);
   if (!prompt) return {error: "Richiesta scaduta."};
-  if (message.action === "options") return {name: prompt.name, ...prompt.defaults};
-  if (message.action === "cancel") prompt.finish();
-  else {
-    if (!durations.includes(message.expires)) return {error: "Durata non valida."};
-    if (message.password !== undefined && typeof message.password !== "string") return {error: "Password non valida."};
-    prompt.finish({expires: message.expires, password: message.password});
+  if (message.action === "hide") {
+    if (prompt.progress) prompt.close();
+    return {};
   }
-  return {};
+  if (message.action === "cancel") {
+    prompt.cancel();
+    return {};
+  }
+  if (message.action === "options") {
+    return prompt.progress ? {progress: prompt.progress.snapshot()} : {name: prompt.name, expires: prompt.expires};
+  }
+  if (prompt.progress) return {error: "Caricamento già avviato."};
+  if (!durations.includes(message.expires)) return {error: "Durata non valida."};
+  if (message.password !== undefined && typeof message.password !== "string") return {error: "Password non valida."};
+  return {progress: prompt.start(message.expires, message.password).snapshot()};
 }

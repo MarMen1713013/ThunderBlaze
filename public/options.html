@@ -8,8 +8,9 @@
   <script defer src="options-page.js"></script>
 </head>
 <body>
-  <header><img src="icons/thunderblaze.svg" width="32" height="32" alt="">Opzioni del link</header>
+  <header><img src="icons/thunderblaze.svg" width="32" height="32" alt=""><span id="heading">Opzioni del link</span></header>
   <bdi id="filename"></bdi>
+  <p role="alert"></p>
   <form>
     <label>Validità per questo allegato
       <select id="expires">
@@ -24,8 +25,19 @@
       <input id="confirm" type="password" autocomplete="new-password">
     </label>
     <small>Lascia vuoto per inviare il file originale. Per uno ZIP protetto, comunica la password al destinatario su un altro canale.</small>
-    <p role="alert"></p>
     <footer><button type="button" id="cancel">Annulla</button><button type="submit" disabled>Carica</button></footer>
   </form>
+  <section id="transfer" hidden>
+    <div class="summary"><span role="status"></span><strong id="percent"></strong></div>
+    <progress max="100" aria-label="Percentuale inviata"></progress>
+    <div id="amount"></div>
+    <dl>
+      <dt>Tempo trascorso</dt><dd id="elapsed"></dd>
+      <dt>Velocità media</dt><dd id="speed"></dd>
+      <dt>Tempo residuo stimato</dt><dd id="remaining"></dd>
+    </dl>
+    <small>Se chiudi la finestra, il caricamento continua.</small>
+    <footer><button type="button" id="stop">Annulla caricamento</button><button type="button" id="hide">Nascondi</button></footer>
+  </section>
 </body>
 </html>

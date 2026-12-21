@@ -44,7 +44,7 @@ export async function upload(settings: Settings, secret: string, file: File, nam
     signal.throwIfAborted();
     let response: Response;
     try {
-      if (method === "PUT" && progress && body instanceof ArrayBuffer) {
+      if (method === "PUT" && progress && body instanceof ArrayBuffer && typeof XMLHttpRequest !== "undefined") {
         response = await putWithProgress(url, headers, body, signal, progress, Number(query?.partNumber ?? 1));
       } else {
         if (method === "POST" && query?.uploadId) progress?.completing();

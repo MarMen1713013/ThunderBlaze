@@ -16,7 +16,7 @@ Allega un file, scegli Converti in… → ThunderBlaze e imposta la durata del l
 
 Per proteggere il contenuto, inserisci una password. ThunderBlaze crea sul dispositivo uno ZIP AES-256. Comunica la password su un canale separato. Per estrarre il contenuto serve un programma compatibile con ZIP AES.
 
-Sul pulsante ThunderBlaze nella finestra di composizione puoi seguire l’avanzamento. Fai clic per consultare i dettagli dei trasferimenti. I file sopra 64 MiB vengono caricati in parti con tentativi automatici in caso di errori temporanei.
+Dopo aver premuto Carica, nella stessa finestra puoi seguire la percentuale, il tempo trascorso, la velocità media e il tempo residuo stimato. Puoi nasconderla e rivedere i trasferimenti dal pulsante ThunderBlaze nella finestra di composizione. I file sopra 64 MiB vengono caricati in parti con tentativi automatici in caso di errori temporanei.
 
 L’interfaccia è in italiano. L’estensione è gratuita. Occorrono un account Backblaze B2, un bucket privato e una chiave di lettura e scrittura limitata al bucket. Il servizio di archiviazione può comportare costi.
 
@@ -34,7 +34,7 @@ Attach a file, convert it using ThunderBlaze and choose a link lifetime of one h
 
 Set a password to create an AES-256 ZIP on your device. Share the password separately. Recipients need a ZIP reader that supports AES encryption. The archive filename and entry name remain visible.
 
-The compose toolbar button shows upload progress. Click it for transfer details. Files over 64 MiB are uploaded in parts. Temporary failures trigger retries of individual parts.
+The upload window shows the percentage, elapsed time, average speed and estimated time remaining. You can hide it and check your transfers from the compose toolbar button. Files over 64 MiB are uploaded in parts. Temporary failures trigger retries of individual parts.
 
 The interface is in Italian. The extension is free. You need a Backblaze B2 account, a private bucket and a read/write application key restricted to that bucket. Storage provider charges may apply.
 

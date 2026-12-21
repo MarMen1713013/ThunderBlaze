@@ -3,6 +3,7 @@ export interface Snapshot {
   percent: number;
   sent: number;
   total: number;
+  elapsed: number;
   speed: number;
   seconds?: number;
   phase: string;
@@ -18,19 +19,22 @@ export function snapshots(tabId: number) {
 export class Transfer {
   private sent = 0;
   private loaded = new Map<number, number>();
+  private readonly created = performance.now();
   private start?: number;
   private last = 0;
   private phase = "In coda";
   private estimated = false;
   private retrying = new Set<number>();
 
-  constructor(private tabId: number, private name: string, private total: number) {
+  constructor(private tabId: number | undefined, private name: string, private total: number) {
+    if (tabId === undefined) return;
     if (!tabs.has(tabId)) tabs.set(tabId, new Set());
     tabs.get(tabId)!.add(this);
     this.badge();
   }
 
   private badge() {
+    if (this.tabId === undefined) return;
     const group = tabs.get(this.tabId);
     let text = "";
     if (group?.size) {
@@ -90,6 +94,7 @@ export class Transfer {
     const speed = elapsed >= 1 && !waiting ? this.sent / elapsed : 0;
     return {
       name: this.name, percent: percent(this.sent, this.total), sent: this.sent, total: this.total, speed,
+      elapsed: Math.floor((now - this.created) / 1000),
       seconds: speed && this.total > this.sent ? Math.ceil((this.total - this.sent) / speed) : undefined,
       phase: waiting ? "In attesa di dati" : this.retrying.size ? "Nuovo tentativo" : this.phase,
       estimated: this.estimated
@@ -97,6 +102,7 @@ export class Transfer {
   }
 
   close() {
+    if (this.tabId === undefined) return;
     const group = tabs.get(this.tabId);
     group?.delete(this);
     if (!group?.size) tabs.delete(this.tabId);

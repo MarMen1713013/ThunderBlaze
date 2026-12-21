@@ -8,7 +8,7 @@ select, input, button { font: inherit; padding: .45rem .65rem; border-radius: 5p
 button { cursor: pointer; border: 1px solid GrayText; }
 button[type=submit] { background: #0047de; border-color: #0047de; color: white; }
 button:disabled { opacity: .6; cursor: default; }
-footer { justify-content: flex-end; margin-top: 1.2rem; }
+footer { flex-wrap: wrap; justify-content: flex-end; margin-top: 1.2rem; }
 [role=alert] { color: light-dark(#aa1a16, #ff938b); }
 body.progress { width: 330px; }
 .progress main { max-height: 440px; overflow-y: auto; margin-block: 1rem; }
@@ -17,3 +17,10 @@ body.progress { width: 330px; }
 .progress section + section { border-top: 1px solid GrayText; margin-top: 1em; padding-top: 1em; }
 .progress progress { display: block; width: 100%; margin: .55rem 0; height: .6rem; accent-color: #2867e9; }
 .progress small { display: block; margin-top: .35rem; opacity: .85; }
+#transfer { font-variant-numeric: tabular-nums; }
+.summary { display: flex; justify-content: space-between; align-items: baseline; }
+#percent { font-size: 1.6rem; }
+#transfer progress { display: block; width: 100%; height: .85rem; margin-block: .45rem; accent-color: #2867e9; }
+#transfer dl { display: grid; grid-template-columns: 1fr auto; gap: .6rem; padding-block: .8rem; border-block: 1px solid color-mix(in srgb, CanvasText 18%, transparent); }
+#transfer dd { margin: 0; text-align: end; font-weight: 600; }
+#hide { background: #0047de; border-color: #0047de; color: white; }
